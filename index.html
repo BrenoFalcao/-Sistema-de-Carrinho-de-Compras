@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopee Cart</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>🛒 Welcome to your Breno Cart</h1>
+    </header>
+
+    <main class="main-content">
+      <!-- Seção para adicionar novos itens -->
+      <section class="add-item-section">
+        <h2>Add Item</h2>
+        <div class="add-item-form">
+          <input type="text" id="itemName" placeholder="Item name" class="input-field">
+          <input type="number" id="itemPrice" placeholder="Price" step="0.01" class="input-field">
+          <input type="number" id="itemQuantity" placeholder="Quantity" min="1" value="1" class="input-field">
+          <button onclick="addItemToCart()" class="btn btn-primary">Add to Cart</button>
+        </div>
+      </section>
+
+      <!-- Lista do carrinho -->
+      <section class="cart-section">
+        <h2>Breno Cart List</h2>
+        <div id="cartItems" class="cart-items">
+          <!-- Items serão adicionados dinamicamente aqui -->
+        </div>
+
+        <div class="cart-total">
+          <h3 id="totalAmount">Total: R$ 0.00</h3>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Array para armazenar os itens do carrinho
+    let myCart = [];
+
+    // Função para criar um item
+    function createItem(name, price, quantity) {
+      return {
+        name,
+        price: parseFloat(price),
+        quantity: parseInt(quantity),
+        subtotal: function () {
+          return this.price * this.quantity;
+        }
+      };
+    }
+
+    // Função para adicionar item ao carrinho
+    function addItemToCart() {
+      const name = document.getElementById('itemName').value;
+      const price = document.getElementById('itemPrice').value;
+      const quantity = document.getElementById('itemQuantity').value;
+
+      if (!name || !price || !quantity) {
+        alert('Please fill out all fields');
+        return;
+      }
+
+      const item = createItem(name, price, quantity);
+
+      // Verificar se o item já existe no carrinho
+      const existingItemIndex = myCart.findIndex(cartItem => cartItem.name === item.name);
+
+      if (existingItemIndex !== -1) {
+        // Se existe, aumentar a quantidade
+        myCart[existingItemIndex].quantity += item.quantity;
+      } else {
+        // Se não existe, adicionar novo item
+        myCart.push(item);
+      }
+
+      // Limpar campos
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemQuantity').value = '1';
+
+      displayCart();
+      calculateTotal();
+    }
+
+    // Função para exibir o carrinho
+    function displayCart() {
+      const cartItemsDiv = document.getElementById('cartItems');
+      cartItemsDiv.innerHTML = '';
+
+      if (myCart.length === 0) {
+        cartItemsDiv.innerHTML = '<p class="empty-cart">Seu carrinho está vazio</p>';
+        return;
+      }
+
+      myCart.forEach((item, index) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'cart-item';
+        itemDiv.innerHTML = `
+                    <div class="item-info">
+                        <span class="item-name">${item.name}</span>
+                        <span class="item-price">R$ ${item.price.toFixed(2)}</span>
+                    </div>
+                    <div class="item-controls">
+                        <span class="item-quantity">${item.quantity}x</span>
+                        <span class="item-subtotal">Subtotal: R$ ${item.subtotal().toFixed(2)}</span>
+                        <div class="item-buttons">
+                            <button onclick="removeOneItem('${item.name}')" class="btn btn-secondary">-1</button>
+                            <button onclick="addOneItem('${item.name}')" class="btn btn-secondary">+1</button>
+                            <button onclick="deleteItem('${item.name}')" class="btn btn-danger">🗑️</button>
+                        </div>
+                    </div>
+                `;
+        cartItemsDiv.appendChild(itemDiv);
+      });
+    }
+
+    // Função para remover um item (diminuir quantidade)
+    function removeOneItem(itemName) {
+      const itemIndex = myCart.findIndex(item => item.name === itemName);
+
+      if (itemIndex === -1) {
+        alert('Item not found');
+        return;
+      }
+
+      if (myCart[itemIndex].quantity > 1) {
+        myCart[itemIndex].quantity -= 1;
+      } else {
+        myCart.splice(itemIndex, 1);
+      }
+
+      displayCart();
+      calculateTotal();
+    }
+
+    // Função para adicionar um item (aumentar quantidade)
+    function addOneItem(itemName) {
+      const itemIndex = myCart.findIndex(item => item.name === itemName);
+
+      if (itemIndex !== -1) {
+        myCart[itemIndex].quantity += 1;
+        displayCart();
+        calculateTotal();
+      }
+    }
+
+    // Função para deletar item completamente
+    function deleteItem(itemName) {
+      const itemIndex = myCart.findIndex(item => item.name === itemName);
+
+      if (itemIndex !== -1) {
+        myCart.splice(itemIndex, 1);
+        displayCart();
+        calculateTotal();
+        alert(`Item ${itemName} removed from cart.`);
+      }
+    }
+
+    // Função para calcular o total
+    function calculateTotal() {
+      const total = myCart.reduce((sum, item) => sum + item.subtotal(), 0);
+      document.getElementById('totalAmount').textContent = ` Total: R$ ${total.toFixed(2)}`;
+    }
+
+    // Adicionar alguns itens de exemplo ao carregar a página
+    window.onload = function () {
+      const item1 = createItem("Hot Wheels Ferrari", 20.99, 1);
+      const item2 = createItem("Hot Wheels Lamborghini", 39.99, 3);
+
+      myCart.push(item1);
+      myCart.push(item2);
+
+      displayCart();
+      calculateTotal();
+    };
+  </script>
+</body>
+
+</html>
